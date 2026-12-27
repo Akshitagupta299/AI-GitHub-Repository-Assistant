@@ -6,7 +6,7 @@ from app.models.chat_session import ChatSession
 from app.models.chat_message import ChatMessage
 
 from app.schemas.chat import ChatRequest, ChatResponse
-from app.services.orchestrator_service import chat_with_repository
+from app.services.rag.orchestrator_service import chat_with_repository
 
 
 router = APIRouter()

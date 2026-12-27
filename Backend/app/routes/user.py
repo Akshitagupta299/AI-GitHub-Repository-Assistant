@@ -9,11 +9,14 @@ from app.security import hash_password,verify_password
 from app.auth import create_access_token, get_current_user
 
 from app.schemas.repository import RepositoryRequest
-from app.services.github_service import (clone_repository,get_repository_metadata,)
-from app.services.repository_reader import read_repository
-from app.services.chunking_service import create_chunks
-from app.services.embedding_service import generate_embeddings
-from app.services.vector_database import get_or_create_repository_collection, store_repository_embeddings
+from app.services.ingestion.github_service import clone_repository, get_repository_metadata
+from app.services.ingestion.repository_reader import read_repository
+from app.services.ingestion.chunking import create_chunks
+from app.services.rag.embedding_service import generate_embeddings
+from app.services.rag.vector_database import (
+    get_or_create_repository_collection,
+    store_repository_embeddings,
+)
 
 router = APIRouter()
 
@@ -112,7 +115,8 @@ def analyze_repository(repository: RepositoryRequest):
     )
 
     collection = get_or_create_repository_collection(
-        repo_path.name
+        repo_path.name,
+        reset=True,
     )
 
     store_repository_embeddings(

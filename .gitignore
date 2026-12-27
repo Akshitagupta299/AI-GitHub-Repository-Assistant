@@ -1,3 +1,6 @@
+# .gitignore file
+.gitignore
+
 # Virtual Environment
 venv/
 
@@ -29,3 +32,6 @@ repositories/
 
 # ChromaDB
 chroma_db/
+
+# Specs folder
+specs/

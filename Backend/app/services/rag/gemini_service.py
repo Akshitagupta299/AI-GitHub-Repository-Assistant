@@ -8,10 +8,6 @@ model = genai.GenerativeModel("gemini-2.5-flash")
 
 
 def generate_repository_answer(prompt: str) -> str:
-    """
-    Sends the prompt to Gemini and returns the generated answer.
-    """
-
+    """Send the prompt to Gemini and return the generated answer."""
     response = model.generate_content(prompt)
-
     return response.text
