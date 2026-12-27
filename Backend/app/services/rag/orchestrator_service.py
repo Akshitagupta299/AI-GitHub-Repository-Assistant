@@ -1,7 +1,6 @@
 from app.services.rag.gemini_service import generate_repository_answer
 from app.services.rag.prompt_builder import build_prompt
 from app.services.rag.retrieval_service import retrieve_relevant_chunks
-from app.services.rag.vector_database import get_repository_collection
 
 
 def chat_with_repository(
@@ -9,19 +8,17 @@ def chat_with_repository(
     question: str,
 ):
     try:
-        collection = get_repository_collection(repository_name)
-
-        retrieval_results = retrieve_relevant_chunks(
-            collection=collection,
+        retrieved_docs = retrieve_relevant_chunks(
+            repository_name=repository_name,
             question=question,
         )
 
-        if not retrieval_results["documents"][0]:
+        if not retrieved_docs:
             return "I couldn't find any relevant information in this repository."
 
         prompt = build_prompt(
             question=question,
-            retrieval_results=retrieval_results,
+            retrieval_results=retrieved_docs,
         )
 
         return generate_repository_answer(prompt)

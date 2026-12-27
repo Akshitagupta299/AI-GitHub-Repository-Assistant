@@ -1,29 +1,41 @@
-from typing import Dict
+from typing import Dict, List, Union
+
+from langchain_core.documents import Document
 
 
 def build_prompt(
     question: str,
-    retrieval_results: Dict,
+    retrieval_results: Union[List[Document], Dict],
 ) -> str:
     """
     Build the final prompt for Gemini using retrieved repository chunks
     together with their file path, symbol/section name, and type metadata.
     """
-    documents = retrieval_results.get("documents", [[]])[0]
-    metadatas = retrieval_results.get("metadatas", [[]])[0]
+    formatted_blocks: List[str] = []
 
-    formatted_blocks = []
-    for index, document in enumerate(documents):
-        meta = metadatas[index] if index < len(metadatas) and metadatas[index] else {}
-        file_path = meta.get("file_path", "unknown")
-        name = meta.get("name", "unknown")
-        chunk_type = meta.get("chunk_type", "unknown")
-        language = meta.get("language", "unknown")
+    if isinstance(retrieval_results, list):
+        for doc in retrieval_results:
+            meta = doc.metadata or {}
+            formatted_blocks.append(
+                f"[File: {meta.get('file_path', 'unknown')} | "
+                f"Type: {meta.get('chunk_type', 'unknown')} | "
+                f"Name: {meta.get('name', 'unknown')} | "
+                f"Language: {meta.get('language', 'unknown')}]\n"
+                f"{doc.page_content}"
+            )
+    else:
+        documents = retrieval_results.get("documents", [[]])[0]
+        metadatas = retrieval_results.get("metadatas", [[]])[0]
 
-        formatted_blocks.append(
-            f"[File: {file_path} | Type: {chunk_type} | Name: {name} | Language: {language}]\n"
-            f"{document}"
-        )
+        for index, document in enumerate(documents):
+            meta = metadatas[index] if index < len(metadatas) and metadatas[index] else {}
+            formatted_blocks.append(
+                f"[File: {meta.get('file_path', 'unknown')} | "
+                f"Type: {meta.get('chunk_type', 'unknown')} | "
+                f"Name: {meta.get('name', 'unknown')} | "
+                f"Language: {meta.get('language', 'unknown')}]\n"
+                f"{document}"
+            )
 
     context = "\n\n------------------------\n\n".join(formatted_blocks)
 
