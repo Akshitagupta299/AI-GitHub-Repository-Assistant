@@ -1,0 +1,174 @@
+{
+  "repository_reader": {
+    "files": [
+      { "path": ".git/config", "content": "git-config" },
+      { "path": "node_modules/pkg.js", "content": "ignored" },
+      { "path": "package-lock.json", "content": "{}" },
+      { "path": "app.min.js", "content": "console.log(1)" },
+      { "path": "Dockerfile", "content": "FROM python:3.12\n" },
+      { "path": "README.md", "content": "# Repix\nHello\n" },
+      { "path": "src/main.py", "content": "def hi():\n    return 1\n" },
+      { "path": "src/App.tsx", "content": "export const App = () => <div/>;\n" },
+      { "path": "src/Main.java", "content": "class Main {}\n" },
+      { "path": "src/styles.css", "content": "body { color: red; }\n" }
+    ],
+    "expected_paths": [
+      "Dockerfile",
+      "README.md",
+      "src/App.tsx",
+      "src/Main.java",
+      "src/main.py",
+      "src/styles.css"
+    ]
+  },
+  "code_chunker": {
+    "python_small_class": {
+      "file_path": "app/api.py",
+      "name": "api.py",
+      "content": "from fastapi import APIRouter\nrouter = APIRouter()\n\n@router.get('/health')\ndef health():\n    return {'ok': True}\n\nclass SmallService:\n    def run(self):\n        return 42\n",
+      "expected_present": [
+        ["module", "api.py (module)"],
+        ["function", "health"],
+        ["class", "SmallService"]
+      ],
+      "expected_absent": [
+        ["method", "SmallService.run"]
+      ],
+      "decorator_check": {
+        "chunk_name": "health",
+        "expected_substring": "@router.get('/health')"
+      }
+    },
+    "python_large_class": {
+      "file_path": "app/big.py",
+      "name": "big.py",
+      "language": "python",
+      "max_tokens": 120,
+      "class_name": "BigService",
+      "method_count": 6,
+      "lines_per_method": 15,
+      "expected_present": [
+        ["class", "BigService (overview)"],
+        ["method", "BigService.method_0"],
+        ["method", "BigService.method_5"]
+      ]
+    },
+    "multilanguage_samples": [
+      {
+        "file_path": "src/App.tsx",
+        "name": "App.tsx",
+        "content": "import React from 'react';\nexport const App = () => <div>Hi</div>;\nexport function helper() { return 1; }\n",
+        "expected_language": "tsx"
+      },
+      {
+        "file_path": "src/Main.java",
+        "name": "Main.java",
+        "content": "package demo;\npublic class Main {\n  public static void main(String[] args) {}\n}\n",
+        "expected_language": "java"
+      },
+      {
+        "file_path": "src/math.cpp",
+        "name": "math.cpp",
+        "content": "#include <iostream>\nint add(int a, int b) { return a + b; }\n",
+        "expected_language": "cpp"
+      },
+      {
+        "file_path": "src/index.php",
+        "name": "index.php",
+        "content": "<?php\nfunction greet($name) { return 'Hello ' . $name; }\n",
+        "expected_language": "php"
+      },
+      {
+        "file_path": "src/index.html",
+        "name": "index.html",
+        "content": "<html><body><header><h1>Title</h1></header><main><p>Body</p></main></body></html>\n",
+        "expected_language": "html"
+      },
+      {
+        "file_path": "src/styles.css",
+        "name": "styles.css",
+        "content": "body { margin: 0; }\n.btn { padding: 8px; }\n",
+        "expected_language": "css"
+      }
+    ]
+  },
+  "doc_chunker": {
+    "heading_breadcrumbs": {
+      "file_path": "README.md",
+      "file_name": "README.md",
+      "language": "markdown",
+      "max_tokens": 500,
+      "content": "# System Architecture\n\nIntro paragraph.\n\n## Pipeline\n\n```bash\n# Not a markdown heading\necho hello\n```\n\n### Chunking\n\nDetails about chunking.\n",
+      "expected_names": [
+        "System Architecture",
+        "System Architecture > Pipeline",
+        "System Architecture > Pipeline > Chunking"
+      ]
+    },
+    "recursive_overflow": {
+      "file_path": "docs/guide.md",
+      "file_name": "guide.md",
+      "language": "markdown",
+      "max_tokens": 200,
+      "overlap_tokens": 30,
+      "paragraph_count": 6,
+      "words_per_paragraph": 80,
+      "expected_context_header": "File: docs/guide.md | Section: Guide > Setup"
+    }
+  },
+  "utility_chunker": {
+    "small_dockerfile": {
+      "file_path": "Backend/Dockerfile",
+      "file_name": "Dockerfile",
+      "language": "dockerfile",
+      "max_tokens": 2000,
+      "content": "FROM python:3.12-slim\nWORKDIR /app\nCOPY . .\n",
+      "expected_chunk_count": 1,
+      "expected_chunk_type": "utility"
+    },
+    "large_dockerfile": {
+      "file_path": "Dockerfile",
+      "file_name": "Dockerfile",
+      "language": "dockerfile",
+      "max_tokens": 150,
+      "overlap_tokens": 20,
+      "stages": [
+        { "header": "FROM node:20 AS builder", "step": "RUN echo build_step", "repeat": 40 },
+        { "header": "FROM python:3.12-slim AS runtime", "step": "RUN echo runtime_step", "repeat": 40 }
+      ],
+      "expected_context_substring": "File: Dockerfile"
+    },
+    "large_json": {
+      "file_path": "Frontend/package.json",
+      "file_name": "package.json",
+      "language": "json",
+      "max_tokens": 120,
+      "repeat_count": 30,
+      "expected_context_substring": "# File: Frontend/package.json"
+    }
+  },
+  "rag_formatting": {
+    "code_chunk": {
+      "file_path": "app/main.py",
+      "name": "test_db",
+      "chunk_type": "function",
+      "language": "python",
+      "chunk_number": 1,
+      "chunk": "def test_db(): pass"
+    },
+    "doc_chunk": {
+      "file_path": "README.md",
+      "name": "Overview",
+      "chunk_type": "documentation",
+      "language": "markdown",
+      "chunk_number": 2,
+      "chunk": "# Overview\nRepix"
+    },
+    "question": "How does test_db work?",
+    "expected_prompt_substrings": [
+      "File: app/main.py",
+      "Name: test_db",
+      "def test_db(): pass"
+    ]
+  }
+}

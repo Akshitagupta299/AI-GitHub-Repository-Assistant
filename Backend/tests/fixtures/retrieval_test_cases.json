@@ -1,0 +1,133 @@
+{
+  "tokenizer_cases": [
+    {
+      "input": "def create_access_token(UserCreate): return CHROMA_DB_PATH",
+      "expected_tokens": [
+        "create_access_token",
+        "create",
+        "access",
+        "token",
+        "usercreate",
+        "user",
+        "chroma_db_path"
+      ]
+    }
+  ],
+  "corpus_documents": [
+    {
+      "page_content": "def login(form_data):\n    if not verify_password(form_data.password, db_user.hashed_password):\n        raise HTTPException(401)\n    return create_access_token(data={'sub': db_user.email})",
+      "metadata": {
+        "file_path": "Backend/app/routes/user.py",
+        "name": "login",
+        "chunk_type": "function",
+        "language": "python",
+        "chunk_number": 1
+      }
+    },
+    {
+      "page_content": "def analyze_repository(repository):\n    repo_path = clone_repository(repository.repo_url)\n    chunks = create_chunks(read_repository(repo_path))\n    return {'chunk_count': len(chunks)}",
+      "metadata": {
+        "file_path": "Backend/app/routes/user.py",
+        "name": "analyze_repository",
+        "chunk_type": "function",
+        "language": "python",
+        "chunk_number": 2
+      }
+    },
+    {
+      "page_content": "export const ChatBox = ({ onSend }) => <button onClick={onSend}>Ask</button>;",
+      "metadata": {
+        "file_path": "Frontend/src/ChatBox.tsx",
+        "name": "ChatBox",
+        "chunk_type": "function",
+        "language": "tsx",
+        "chunk_number": 3
+      }
+    },
+    {
+      "page_content": "# Installation\n\nInstall dependencies with pip install -r requirements.txt and run uvicorn app.main:app.",
+      "metadata": {
+        "file_path": "README.md",
+        "name": "Installation",
+        "chunk_type": "documentation",
+        "language": "markdown",
+        "chunk_number": 4
+      }
+    },
+    {
+      "page_content": "# Architecture\n\nRepix uses FastAPI, PostgreSQL, ChromaDB, and Gemini 2.5 Flash.",
+      "metadata": {
+        "file_path": "README.md",
+        "name": "Architecture",
+        "chunk_type": "documentation",
+        "language": "markdown",
+        "chunk_number": 5
+      }
+    },
+    {
+      "page_content": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCMD [\"uvicorn\", \"app.main:app\"]",
+      "metadata": {
+        "file_path": "Backend/Dockerfile",
+        "name": "Dockerfile",
+        "chunk_type": "utility",
+        "language": "dockerfile",
+        "chunk_number": 6
+      }
+    },
+    {
+      "page_content": "fastapi==0.139.2\nchromadb==1.5.9\nrank-bm25==0.2.2",
+      "metadata": {
+        "file_path": "Backend/requirements.txt",
+        "name": "requirements.txt",
+        "chunk_type": "utility",
+        "language": "text",
+        "chunk_number": 7
+      }
+    }
+  ],
+  "metadata_filter_cases": [
+    {
+      "question": "What endpoints are defined in user.py?",
+      "expected_filter": { "file_path": "Backend/app/routes/user.py" }
+    },
+    {
+      "question": "How is installation documented in the README?",
+      "expected_filter": { "chunk_type": "documentation" }
+    },
+    {
+      "question": "What Dockerfile settings are configured?",
+      "expected_filter": { "file_path": "Backend/Dockerfile" }
+    },
+    {
+      "question": "What dependencies or env config are used?",
+      "expected_filter": { "chunk_type": "utility" }
+    },
+    {
+      "question": "How does the python backend work?",
+      "expected_filter": { "language": "python" }
+    },
+    {
+      "question": "How does the overall system work?",
+      "expected_filter": null
+    }
+  ],
+  "hybrid_rerank_queries": [
+    {
+      "name": "lexical_identifier_and_rerank",
+      "question": "How does create_access_token work in user.py?",
+      "expected_top_name": "login",
+      "expected_file_path": "Backend/app/routes/user.py"
+    },
+    {
+      "name": "documentation_filtered_search",
+      "question": "How do I install and run Repix according to README?",
+      "expected_top_name": "Installation",
+      "expected_chunk_type": "documentation"
+    },
+    {
+      "name": "unfiltered_fallback_on_sparse_filter",
+      "question": "Where is uvicorn configured in Dockerfile?",
+      "expected_any_names": ["Dockerfile", "Installation"]
+    }
+  ]
+}
